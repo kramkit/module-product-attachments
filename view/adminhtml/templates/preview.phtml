@@ -1,0 +1,54 @@
+<?php
+/** @var \KramKit\ProductAttachments\Block\Adminhtml\Workspace $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$document = $block->getData('attachment');
+$preview = $block->getData('preview');
+$selectedStore = (int)$block->getData('preview_store');
+$selectedGroup = (int)$block->getData('preview_group');
+?>
+<section class="kramkit-attachments-history">
+    <h2><?= $escaper->escapeHtml(__('Preview document access')) ?></h2>
+    <p><?= $escaper->escapeHtml(__('Check the saved file and audience for today. Product visibility and paid order eligibility are separate checks.')) ?></p>
+    <form action="<?= $escaper->escapeUrl($block->getEditUrl((int)$document['attachment_id'])) ?>" method="get">
+        <label for="preview-store"><?= $escaper->escapeHtml(__('Store view')) ?></label>
+        <select id="preview-store" name="preview_store" required>
+            <?php foreach ($block->getStoreOptions([]) as $key => $label): ?>
+                <option value="<?= (int)$key ?>" <?= $selectedStore === (int)$key ? 'selected' : '' ?>>
+                    <?= $escaper->escapeHtml($label) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <label for="preview-group"><?= $escaper->escapeHtml(__('Customer group')) ?></label>
+        <select id="preview-group" name="preview_group" required>
+            <?php foreach ($block->getCustomerGroupOptions([]) as $key => $label): ?>
+                <option value="<?= (int)$key ?>" <?= $selectedGroup === (int)$key ? 'selected' : '' ?>>
+                    <?= $escaper->escapeHtml($label) ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+        <button type="submit"><?= $escaper->escapeHtml(__('Check access')) ?></button>
+    </form>
+    <?php if ($preview): ?>
+        <p role="status">
+            <?php if ($preview['reasons']): ?>
+                <?= $escaper->escapeHtml(__('Unavailable (%1)', implode(', ', $preview['reasons']))) ?>
+            <?php else: ?>
+                <?= $escaper->escapeHtml(__('%1 · Revision %2 · %3', $preview['title'], $preview['revision'],
+                    $preview['mode'] === 'purchase' ? __('Paid order required') : __('Product page'))) ?>
+            <?php endif; ?>
+        </p>
+    <?php endif; ?>
+    <details>
+        <summary><?= $escaper->escapeHtml(__('Recent changes (UTC)')) ?></summary>
+        <ol>
+            <?php foreach ($block->getData('changes') as $event): ?>
+                <li>
+                    <?= $escaper->escapeHtml($event['created_at']) ?>
+                    <?= $escaper->escapeHtml($event['actor_id'] ? __('Admin ID %1', $event['actor_id']) : __('Command line')) ?>
+                    <?= $escaper->escapeHtml($event['action']) ?>
+                    <code><?= $escaper->escapeHtml($event['details']) ?></code>
+                </li>
+            <?php endforeach; ?>
+        </ol>
+    </details>
+</section>

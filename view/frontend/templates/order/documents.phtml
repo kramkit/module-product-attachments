@@ -1,0 +1,39 @@
+<?php
+/** @var \KramKit\ProductAttachments\Block\Order\Documents $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$documents = $block->documents();
+if (!$documents) {
+    return;
+}
+$guest = $block->isGuestView();
+?>
+<?php if ($guest): ?>
+<!doctype html>
+<html lang="<?= $escaper->escapeHtmlAttr($block->language()) ?>">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title><?= $escaper->escapeHtml(__('Order documents')) ?></title>
+</head>
+<body>
+<main>
+    <h1><?= $escaper->escapeHtml(__('Order documents')) ?></h1>
+<?php else: ?>
+<section class="block">
+    <h2><?= $escaper->escapeHtml(__('Order documents')) ?></h2>
+<?php endif; ?>
+    <ul>
+        <?php foreach ($documents as $document): ?>
+            <?php $url = $block->downloadUrl($document['entitlement_id']); ?>
+            <?php if ($url !== ''): ?>
+                <li><a href="<?= $escaper->escapeUrl($url) ?>"><?= $escaper->escapeHtml($document['title']) ?></a></li>
+            <?php endif; ?>
+        <?php endforeach; ?>
+    </ul>
+<?php if ($guest): ?>
+</main>
+</body>
+</html>
+<?php else: ?>
+</section>
+<?php endif; ?>

@@ -1,0 +1,192 @@
+<?xml version="1.0"?>
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="kramkit_attachment" resource="default" engine="innodb" comment="Product Document Library">
+        <column xsi:type="int" name="attachment_id" unsigned="true" identity="true" nullable="false"/>
+        <column xsi:type="int" name="lock_version" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="revision_number" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="access_mode" length="12" nullable="false" default="catalog"/>
+        <column xsi:type="smallint" name="require_translation" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="title" length="200" nullable="false"/>
+        <column xsi:type="text" name="description" nullable="false"/>
+        <column xsi:type="varchar" name="document_type" length="24" nullable="false"/>
+        <column xsi:type="smallint" name="is_active" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="smallint" name="sort_order" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="date" name="valid_from" nullable="true" comment="First Published Day UTC"/>
+        <column xsi:type="date" name="valid_until" nullable="true" comment="Last Published Day UTC"/>
+        <column xsi:type="text" name="store_ids" nullable="false" comment="Explicit Store View IDs or Empty JSON Array for All"/>
+        <column xsi:type="text" name="group_ids" nullable="false" comment="Explicit Customer Group IDs or Empty JSON Array for All"/>
+        <column xsi:type="datetime" name="updated_at" nullable="false" comment="Last Change UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="attachment_id"/>
+        </constraint>
+        <index referenceId="KRAMKIT_ATTACHMENT_UPDATED_AT" indexType="btree">
+            <column name="updated_at"/>
+        </index>
+    </table>
+    <table name="kramkit_attachment_revision" resource="default" engine="innodb" comment="Product Document File Versions">
+        <column xsi:type="int" name="revision_id" unsigned="true" identity="true" nullable="false"/>
+        <column xsi:type="int" name="attachment_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="revision_number" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="review_state" length="16" nullable="false" default="pending"/>
+        <column xsi:type="varchar" name="scan_state" length="16" nullable="false" default="unscanned"/>
+        <column xsi:type="smallint" name="is_current" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="smallint" name="file_store_id" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="varchar" name="local_title" length="200" nullable="true"/>
+        <column xsi:type="text" name="local_description" nullable="true"/>
+        <column xsi:type="varchar" name="storage_key" length="160" nullable="false"/>
+        <column xsi:type="varchar" name="file_name" length="255" nullable="false"/>
+        <column xsi:type="int" name="file_size" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="mime_type" length="64" nullable="false"/>
+        <column xsi:type="varchar" name="sha256" length="64" nullable="false"/>
+        <column xsi:type="bigint" name="download_count" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="datetime" name="created_at" nullable="false" comment="Revision Created UTC"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="revision_id"/>
+        </constraint>
+        <index referenceId="KK_ATTACHMENT_REVISION_PUBLISHED" indexType="btree">
+            <column name="attachment_id"/>
+            <column name="file_store_id"/>
+            <column name="is_current"/>
+        </index>
+        <index referenceId="KK_ATTACHMENT_REVISION_SHA256" indexType="btree">
+            <column name="sha256"/>
+        </index>
+        <constraint xsi:type="unique" referenceId="KRAMKIT_ATTACHMENT_REVISION_ATTACHMENT_ID_REVISION_NUMBER">
+            <column name="attachment_id"/>
+            <column name="revision_number"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ATTACHMENT_REVISION_ATTACHMENT_ID_KK_ATTACHMENT_ID"
+                    table="kramkit_attachment_revision" column="attachment_id"
+                    referenceTable="kramkit_attachment" referenceColumn="attachment_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_attachment_product" resource="default" engine="innodb" comment="Product Document Assignments">
+        <column xsi:type="int" name="attachment_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="attachment_id"/>
+            <column name="product_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ATTACHMENT_PRODUCT_ATTACHMENT_ID_KK_ATTACHMENT_ID"
+                    table="kramkit_attachment_product" column="attachment_id"
+                    referenceTable="kramkit_attachment" referenceColumn="attachment_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_ATTACHMENT_PRODUCT_PRODUCT_ID_CATALOG_PRODUCT_ENTITY_ENTITY_ID"
+                    table="kramkit_attachment_product" column="product_id"
+                    referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KRAMKIT_ATTACHMENT_PRODUCT_PRODUCT_ID" indexType="btree">
+            <column name="product_id"/>
+        </index>
+    </table>
+    <table name="kramkit_attachment_change" resource="default" engine="innodb" comment="Product Document History">
+        <column xsi:type="int" name="change_id" unsigned="true" identity="true" nullable="false"/>
+        <column xsi:type="int" name="attachment_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="actor_id" unsigned="true" nullable="true"/>
+        <column xsi:type="int" name="lock_version" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="action" length="48" nullable="false"/>
+        <column xsi:type="text" name="details" nullable="false"/>
+        <column xsi:type="datetime" name="created_at" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="change_id"/>
+        </constraint>
+        <index referenceId="KK_ATTACHMENT_CHANGE_DOCUMENT" indexType="btree">
+            <column name="attachment_id"/>
+            <column name="change_id"/>
+        </index>
+    </table>
+    <table name="kramkit_attachment_order_item" resource="sales" engine="innodb" comment="Purchased Product Document Revisions">
+        <column xsi:type="int" name="entitlement_id" unsigned="true" identity="true" nullable="false"/>
+        <column xsi:type="int" name="order_item_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="attachment_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="revision_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="title" length="200" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entitlement_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="KK_ATTACHMENT_ORDER_ITEM_ORDER_ITEM_ID_ATTACHMENT_ID">
+            <column name="order_item_id"/>
+            <column name="attachment_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ATTACHMENT_ORDER_ITEM_ORDER_ITEM_ID_SALES_ITEM_ID"
+                    table="kramkit_attachment_order_item" column="order_item_id"
+                    referenceTable="sales_order_item" referenceColumn="item_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_attachment_rule" resource="default" engine="innodb" comment="Product Attachment Rules">
+        <column xsi:type="int" name="rule_id" unsigned="true" identity="true" nullable="false"/>
+        <column xsi:type="int" name="attachment_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="category_id" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="attribute_id" unsigned="true" nullable="false" default="0"/>
+        <column xsi:type="int" name="option_id" unsigned="true" nullable="false" default="0"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="rule_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="KK_ATT_RULE_CONDITIONS">
+            <column name="attachment_id"/>
+            <column name="category_id"/>
+            <column name="attribute_id"/>
+            <column name="option_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ATT_RULE_ATTACHMENT"
+                    table="kramkit_attachment_rule" column="attachment_id"
+                    referenceTable="kramkit_attachment" referenceColumn="attachment_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_attachment_rule_index" resource="default" engine="innodb" comment="Indexed Product Attachment Rule Matches">
+        <column xsi:type="int" name="rule_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="rule_id"/>
+            <column name="product_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ATT_RULE_INDEX_RULE"
+                    table="kramkit_attachment_rule_index" column="rule_id"
+                    referenceTable="kramkit_attachment_rule" referenceColumn="rule_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_ATT_RULE_INDEX_PRODUCT"
+                    table="kramkit_attachment_rule_index" column="product_id"
+                    referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KK_ATT_RULE_INDEX_PRODUCT_RULE" indexType="btree">
+            <column name="product_id"/>
+            <column name="rule_id"/>
+        </index>
+    </table>
+    <table name="kramkit_attachment_exclusion" resource="default" engine="innodb" comment="Product Attachment SKU Exclusions">
+        <column xsi:type="int" name="attachment_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="product_id" unsigned="true" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="attachment_id"/>
+            <column name="product_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ATT_EXCLUSION_ATTACHMENT"
+                    table="kramkit_attachment_exclusion" column="attachment_id"
+                    referenceTable="kramkit_attachment" referenceColumn="attachment_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="KK_ATT_EXCLUSION_PRODUCT"
+                    table="kramkit_attachment_exclusion" column="product_id"
+                    referenceTable="catalog_product_entity" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="KK_ATT_EXCLUSION_PRODUCT_ATTACHMENT" indexType="btree">
+            <column name="product_id"/>
+            <column name="attachment_id"/>
+        </index>
+    </table>
+    <table name="kramkit_attachment_assignment_key" resource="default" engine="innodb" comment="Product Attachment Assignment Sync Keys">
+        <column xsi:type="int" name="attachment_id" unsigned="true" nullable="false"/>
+        <column xsi:type="varchar" name="external_id" length="80" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="attachment_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="KK_ATT_ASSIGNMENT_KEY_EXTERNAL">
+            <column name="external_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="KK_ATT_ASSIGNMENT_KEY_ATTACHMENT"
+                    table="kramkit_attachment_assignment_key" column="attachment_id"
+                    referenceTable="kramkit_attachment" referenceColumn="attachment_id" onDelete="CASCADE"/>
+    </table>
+    <table name="kramkit_attachment_assignment_change" resource="default" engine="innodb" comment="Reversible Product Attachment Assignment Changes">
+        <column xsi:type="varchar" name="run_id" length="32" nullable="false"/>
+        <column xsi:type="int" name="attachment_id" unsigned="true" nullable="false"/>
+        <column xsi:type="int" name="lock_version" unsigned="true" nullable="false"/>
+        <column xsi:type="text" name="before_state" nullable="false"/>
+        <column xsi:type="text" name="after_state" nullable="false"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="run_id"/>
+            <column name="attachment_id"/>
+        </constraint>
+    </table>
+</schema>

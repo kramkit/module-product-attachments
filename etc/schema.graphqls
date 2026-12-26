@@ -1,0 +1,28 @@
+type Query {
+    kramKitProductAttachments(
+        product_ids: [Int!]!
+            @doc(description: "Between 1 and 100 product entity IDs in the current store. Repeated IDs appear once.")
+    ): [KramKitProductAttachmentList!]!
+        @resolver(class: "KramKit\\ProductAttachments\\Model\\Resolver\\ProductAttachments")
+        @cache(cacheable: false)
+        @doc(description: "Get current product document metadata permitted for the GraphQL visitor.")
+}
+
+type KramKitProductAttachmentList {
+    product_id: Int! @doc(description: "The requested Magento product entity ID.")
+    documents: [KramKitProductAttachment!]!
+        @doc(description: "The visible documents. An unavailable product or a product with no permitted documents has an empty list.")
+}
+
+type KramKitProductAttachment {
+    attachment_id: ID! @doc(description: "The document identifier.")
+    title: String!
+    description: String
+    document_type: String!
+    revision_id: ID! @doc(description: "The current revision identifier.")
+    revision_number: Int!
+    file_name: String!
+    file_size: Int! @doc(description: "The file size in bytes.")
+    mime_type: String!
+    valid_until: String @doc(description: "The final inclusive UTC date in YYYY-MM-DD format.")
+}

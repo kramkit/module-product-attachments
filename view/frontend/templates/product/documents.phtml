@@ -1,0 +1,60 @@
+<?php
+/** @var \KramKit\ProductAttachments\Block\Product\DocumentList $block */
+/** @var \Magento\Framework\Escaper $escaper */
+$standalone = $block->getData('standalone_page');
+$documents = $block->getDocuments();
+?>
+<section class="kramkit-product-documents" data-kramkit-documents-content
+         aria-label="<?= $escaper->escapeHtmlAttr(__('Product documents')) ?>">
+    <?php if (!$standalone): ?>
+        <h2 class="kramkit-product-documents-title">
+            <?= $escaper->escapeHtml(__('Product documents')) ?>
+        </h2>
+    <?php endif; ?>
+    <?php if (!$documents): ?>
+        <p><?= $escaper->escapeHtml(__('No documents are available for this product.')) ?></p>
+    <?php else: ?>
+        <ul class="kramkit-product-documents-list" role="list">
+            <?php foreach ($documents as $document): ?>
+                <?php
+                $title = (string) $document['title'];
+                $description = (string) ($document['description'] ?? '');
+                $validUntil = (string) ($document['valid_until'] ?? '');
+                $url = $block->getDownloadUrl((int) $document['attachment_id'], (int) $document['revision_id']);
+                ?>
+                <li class="kramkit-product-documents-item">
+                    <span class="kramkit-product-documents-icon" aria-hidden="true"></span>
+                    <div class="kramkit-product-documents-info">
+                        <p class="kramkit-product-documents-name"><?= $escaper->escapeHtml($title) ?></p>
+                        <?php if ($description !== ''): ?>
+                            <p class="kramkit-product-documents-description"><?= $escaper->escapeHtml($description) ?></p>
+                        <?php endif; ?>
+                        <ul class="kramkit-product-documents-meta" role="list">
+                            <li><?= $escaper->escapeHtml($block->getDocumentTypeLabel($document['document_type'])) ?></li>
+                            <li><?= $escaper->escapeHtml($document['file_name']) ?></li>
+                            <li><?= $escaper->escapeHtml($block->getFileSizeLabel((int) $document['file_size'])) ?></li>
+                            <li><?= $escaper->escapeHtml(__('Revision %1', $document['revision_number'])) ?></li>
+                            <?php if ($validUntil !== ''): ?>
+                                <li>
+                                    <time datetime="<?= $escaper->escapeHtmlAttr($validUntil) ?>">
+                                        <?= $escaper->escapeHtml($block->getValidUntilLabel($validUntil)) ?>
+                                    </time>
+                                </li>
+                            <?php endif; ?>
+                        </ul>
+                    </div>
+                    <a class="kramkit-product-documents-download"
+                       href="<?= $escaper->escapeUrl($url) ?>"
+                       aria-label="<?= $escaper->escapeHtmlAttr(__('Download %1', $title)) ?>">
+                        <?= $escaper->escapeHtml(__('Download')) ?>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    <?php endif; ?>
+    <?php if ($standalone): ?>
+        <a class="kramkit-product-documents-back" href="<?= $escaper->escapeUrl($block->getProductUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Back to product')) ?>
+        </a>
+    <?php endif; ?>
+</section>

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <type name="Magento\Framework\Console\CommandList">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="kramkit_product_attachments_audit" xsi:type="object">KramKit\ProductAttachments\Console\Command\AuditCommand</item>
+                <item name="kramkit_product_attachments_import" xsi:type="object">KramKit\ProductAttachments\Console\Command\ImportCommand</item>
+                <item name="kramkit_product_attachments_reindex" xsi:type="object">KramKit\ProductAttachments\Console\Command\ReindexCommand</item>
+                <item name="kramkit_product_attachments_coverage" xsi:type="object">KramKit\ProductAttachments\Console\Command\CoverageCommand</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="KramKit\ProductAttachments\Model\StorefrontDocuments">
+        <arguments>
+            <argument name="session" xsi:type="object">Magento\Customer\Model\Session\Proxy</argument>
+        </arguments>
+    </type>
+</config>

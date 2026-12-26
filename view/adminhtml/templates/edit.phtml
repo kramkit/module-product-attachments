@@ -1,0 +1,393 @@
+<?php
+/** @var \KramKit\ProductAttachments\Block\Adminhtml\Workspace $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$attachment = $block->getData('attachment');
+$fields = $block->getFields();
+$history = $block->getData('history');
+$id = (int) ($attachment['attachment_id'] ?? 0);
+$editable = $block->canManage();
+$stale = $id > 0 && (int) $fields['lock_version'] !== (int) $attachment['lock_version'];
+$review = $block->canReview();
+$formKey = ($editable || $review) ? $block->getFormKey() : '';
+$restoreUrl = $editable && $id > 0 ? $block->getUrl($block::ROUTE . 'restore') : '';
+$scopes = [
+    [
+        'field' => 'store_ids',
+        'title' => __('Store Views'),
+        'options' => $block->getStoreOptions($fields['store_ids']),
+        'hint' => __('With no selection, the attachment is available in every store view.'),
+    ],
+    [
+        'field' => 'group_ids',
+        'title' => __('Customer Groups'),
+        'options' => $block->getCustomerGroupOptions($fields['group_ids']),
+        'hint' => __('With no selection, all customer groups can access the attachment, including guests.'),
+    ],
+];
+?>
+<div class="kramkit-attachments">
+    <div class="kramkit-attachments-toolbar">
+        <a class="action-secondary" href="<?= $escaper->escapeUrl($block->getIndexUrl()) ?>">
+            <?= $escaper->escapeHtml(__('Back to Product Attachments')) ?>
+        </a>
+        <?php if ($editable && !$stale): ?>
+            <button type="submit" form="kramkit-attachment-form" class="action-primary">
+                <?= $escaper->escapeHtml(__('Save Attachment')) ?>
+            </button>
+        <?php endif; ?>
+    </div>
+    <?php if ($id): ?>
+        <p><?= $escaper->escapeHtml(__('Attachment ID %1 · Document version %2', $id, $attachment['lock_version'])) ?></p>
+    <?php endif; ?>
+    <?php if ($stale): ?>
+        <div class="message message-warning" role="status">
+            <?= $escaper->escapeHtml(__(
+                'This attachment changed while you were editing it. Copy any unsaved edits before reloading.'
+            )) ?>
+            <a href="<?= $escaper->escapeUrl($block->getEditUrl($id)) ?>">
+                <?= $escaper->escapeHtml(__('Reload current attachment')) ?>
+            </a>
+        </div>
+    <?php elseif (!$editable): ?>
+        <p><?= $escaper->escapeHtml(__('Your role cannot edit the document details.')) ?></p>
+    <?php endif; ?>
+
+    <form id="kramkit-attachment-form" method="post" enctype="multipart/form-data"
+          action="<?= $escaper->escapeUrl($block->getUrl($block::ROUTE . 'save')) ?>">
+        <?php if ($editable): ?>
+            <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+            <input type="hidden" name="attachment_id" value="<?= (int) $id ?>">
+            <input type="hidden" name="lock_version" value="<?= (int) $fields['lock_version'] ?>">
+        <?php endif; ?>
+
+        <fieldset class="kramkit-attachments-fields" <?= $editable ? '' : 'disabled' ?>>
+            <fieldset class="kramkit-attachments-section">
+                <legend><?= $escaper->escapeHtml(__('Details')) ?></legend>
+                <div class="kramkit-attachments-form-grid">
+                    <div class="kramkit-attachments-field">
+                        <label for="attachment-title">
+                            <?= $escaper->escapeHtml(__('Title')) ?>
+                            <?php if ($editable): ?>
+                                <span class="kramkit-attachments-required" aria-hidden="true">*</span>
+                            <?php endif; ?>
+                        </label>
+                        <input id="attachment-title" name="title" type="text" class="admin__control-text"
+                               required maxlength="200" value="<?= $escaper->escapeHtmlAttr($fields['title']) ?>">
+                    </div>
+                    <div class="kramkit-attachments-field">
+                        <label for="attachment-document-type">
+                            <?= $escaper->escapeHtml(__('Document Type')) ?>
+                            <?php if ($editable): ?>
+                                <span class="kramkit-attachments-required" aria-hidden="true">*</span>
+                            <?php endif; ?>
+                        </label>
+                        <select id="attachment-document-type" name="document_type"
+                                class="admin__control-select" required>
+                            <option value=""><?= $escaper->escapeHtml(__('Select a type')) ?></option>
+                            <?php foreach ($block->getDocumentTypes() as $value => $label): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($value) ?>"
+                                    <?= $value === $fields['document_type'] ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="kramkit-attachments-field kramkit-attachments-wide">
+                        <label for="attachment-description"><?= $escaper->escapeHtml(__('Description')) ?></label>
+                        <textarea id="attachment-description" name="description" rows="3" maxlength="2000"
+                                  class="admin__control-textarea" aria-describedby="attachment-description-help"><?=
+                                    $escaper->escapeHtml($fields['description'])
+                                    ?></textarea>
+                        <p id="attachment-description-help" class="kramkit-attachments-help">
+                            <?= $escaper->escapeHtml(__('Plain text shown with the attachment on the storefront.')) ?>
+                        </p>
+                    </div>
+                    <div class="kramkit-attachments-field">
+                        <label for="attachment-status"><?= $escaper->escapeHtml(__('Status')) ?></label>
+                        <select id="attachment-status" name="is_active" class="admin__control-select"
+                                aria-describedby="attachment-status-help">
+                            <option value="0" <?= (string) $fields['is_active'] === '0' ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml(__('Inactive')) ?>
+                            </option>
+                            <option value="1" <?= (string) $fields['is_active'] === '1' ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml(__('Active')) ?>
+                            </option>
+                        </select>
+                        <p id="attachment-status-help" class="kramkit-attachments-help">
+                            <?= $escaper->escapeHtml(__(
+                                'Set to Inactive to archive the attachment and keep its history.'
+                            )) ?>
+                        </p>
+                    </div>
+                    <div class="kramkit-attachments-field">
+                        <label for="attachment-sort-order">
+                            <?= $escaper->escapeHtml(__('Sort Order')) ?>
+                            <?php if ($editable): ?>
+                                <span class="kramkit-attachments-required" aria-hidden="true">*</span>
+                            <?php endif; ?>
+                        </label>
+                        <input id="attachment-sort-order" name="sort_order" type="number" class="admin__control-text"
+                               min="0" max="65535" step="1" required aria-describedby="attachment-sort-order-help"
+                               value="<?= $escaper->escapeHtmlAttr($fields['sort_order']) ?>">
+                        <p id="attachment-sort-order-help" class="kramkit-attachments-help">
+                            <?= $escaper->escapeHtml(__('Lower numbers appear first.')) ?>
+                        </p>
+                    </div>
+                    <div class="kramkit-attachments-field">
+                        <label for="attachment-valid-from"><?= $escaper->escapeHtml(__('Valid From (UTC)')) ?></label>
+                        <input id="attachment-valid-from" name="valid_from" type="text" class="admin__control-text"
+                               maxlength="10" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" placeholder="YYYY-MM-DD"
+                               aria-describedby="attachment-valid-from-help"
+                               value="<?= $escaper->escapeHtmlAttr($fields['valid_from'] ?? '') ?>">
+                        <p id="attachment-valid-from-help" class="kramkit-attachments-help">
+                            <?= $escaper->escapeHtml(__('Use YYYY-MM-DD. Leave blank to start immediately.')) ?>
+                        </p>
+                    </div>
+                    <div class="kramkit-attachments-field">
+                        <label for="attachment-valid-until">
+                            <?= $escaper->escapeHtml(__('Valid Through (UTC)')) ?>
+                        </label>
+                        <input id="attachment-valid-until" name="valid_until" type="text" class="admin__control-text"
+                               maxlength="10" pattern="[0-9]{4}-[0-9]{2}-[0-9]{2}" placeholder="YYYY-MM-DD"
+                               aria-describedby="attachment-valid-until-help"
+                               value="<?= $escaper->escapeHtmlAttr($fields['valid_until'] ?? '') ?>">
+                        <p id="attachment-valid-until-help" class="kramkit-attachments-help">
+                            <?= $escaper->escapeHtml(__('The end date is inclusive. Leave blank for no expiry.')) ?>
+                        </p>
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="kramkit-attachments-section">
+                <legend><?= $escaper->escapeHtml(__('Publication')) ?></legend>
+                <div class="kramkit-attachments-form-grid">
+                    <div class="kramkit-attachments-field">
+                        <label for="access-mode"><?= $escaper->escapeHtml(__('Delivery')) ?></label>
+                        <select id="access-mode" name="access_mode" required class="admin__control-select">
+                            <?php foreach (['catalog' => __('Product page'), 'purchase' => __('Paid order only')] as $key => $label): ?>
+                                <option value="<?= $escaper->escapeHtmlAttr($key) ?>" <?= $fields['access_mode'] === $key ? 'selected' : '' ?>>
+                                    <?= $escaper->escapeHtml($label) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                        <p><?= $escaper->escapeHtml(__('Paid orders use the revision assigned when the order was placed.')) ?></p>
+                    </div>
+                    <div class="kramkit-attachments-field">
+                        <label for="translation-policy"><?= $escaper->escapeHtml(__('When a store has no translation')) ?></label>
+                        <select id="translation-policy" name="require_translation" required class="admin__control-select">
+                            <option value="0" <?= empty($fields['require_translation']) ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml(__('Use the approved default file')) ?>
+                            </option>
+                            <option value="1" <?= !empty($fields['require_translation']) ? 'selected' : '' ?>>
+                                <?= $escaper->escapeHtml(__('Hide the document')) ?>
+                            </option>
+                        </select>
+                    </div>
+                </div>
+            </fieldset>
+            <fieldset class="kramkit-attachments-section">
+                <legend><?= $escaper->escapeHtml(__('File')) ?></legend>
+                <?php if (!empty($attachment['revision_id'])): ?>
+                    <p>
+                        <?= $escaper->escapeHtml(__('Latest submission')) ?>
+                        <strong><?= $escaper->escapeHtml($attachment['file_name']) ?></strong>
+                        <?= $escaper->escapeHtml(__('(revision %1)', $attachment['revision_number'])) ?>
+                    </p>
+                <?php endif; ?>
+                <?php if ($editable): ?>
+                    <div class="kramkit-attachments-form-grid">
+                        <div class="kramkit-attachments-field">
+                            <label for="file-store"><?= $escaper->escapeHtml(__('File language by store view')) ?></label>
+                            <select id="file-store" class="admin__control-select" name="file_store_id">
+                                <option value="0"><?= $escaper->escapeHtml(__('Default file')) ?></option>
+                                <?php foreach ($scopes[0]['options'] as $key => $label): ?>
+                                    <option value="<?= (int)$key ?>" <?= (int)$fields['file_store_id'] === (int)$key ? 'selected' : '' ?>>
+                                        <?= $escaper->escapeHtml($label) ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="kramkit-attachments-field">
+                            <label for="local-title"><?= $escaper->escapeHtml(__('Translated title for a store-specific file')) ?></label>
+                            <input id="local-title" name="local_title" maxlength="200" class="admin__control-text"
+                                   value="<?= $escaper->escapeHtmlAttr($fields['local_title']) ?>">
+                        </div>
+                        <div class="kramkit-attachments-field kramkit-attachments-wide">
+                            <label for="local-description"><?= $escaper->escapeHtml(__('Translated description')) ?></label>
+                            <textarea id="local-description" name="local_description" maxlength="2000" rows="2"
+                                      class="admin__control-textarea"><?= $escaper->escapeHtml($fields['local_description']) ?></textarea>
+                        </div>
+                    </div>
+                    <p><?= $escaper->escapeHtml(__('Each file requires approval. Add one translation per upload. The latest approved revision for each store stays available while the next one awaits review.')) ?></p>
+                    <div class="kramkit-attachments-field">
+                        <label for="attachment-file">
+                            <?= $escaper->escapeHtml($id === 0 ? __('Upload File') : __('Replace File')) ?>
+                            <?php if ($id === 0): ?>
+                                <span class="kramkit-attachments-required" aria-hidden="true">*</span>
+                            <?php endif; ?>
+                        </label>
+                        <input id="attachment-file" name="attachment_file" type="file"
+                               accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/png,image/jpeg"
+                               aria-describedby="attachment-file-help" <?= $id === 0 ? 'required' : '' ?>>
+                        <p id="attachment-file-help" class="kramkit-attachments-help">
+                            <?= $escaper->escapeHtml(__('Upload a PDF, PNG, or JPEG up to 10 MiB.')) ?>
+                            <?= $escaper->escapeHtml(__('Use flattened PDFs with a classic cross-reference table.')) ?>
+                            <?= $escaper->escapeHtml(__(
+                                'PDFs with forms, embedded files, or interactive content are rejected.'
+                            )) ?>
+                            <?= $escaper->escapeHtml(__('PNG and JPEG must be static and up to 8 megapixels.')) ?>
+                            <?php if ($id > 0): ?>
+                                <?= $escaper->escapeHtml(__('A replacement creates a new revision.')) ?>
+                            <?php endif; ?>
+                        </p>
+                    </div>
+                <?php endif; ?>
+            </fieldset>
+
+            <fieldset class="kramkit-attachments-section">
+                <legend><?= $escaper->escapeHtml(__('Product Assignment and Visibility')) ?></legend>
+                <div class="kramkit-attachments-form-grid">
+                    <div class="kramkit-attachments-field kramkit-attachments-wide">
+                        <label for="attachment-skus">
+                            <?= $escaper->escapeHtml(__('Product SKUs')) ?>
+                            <?php if ($editable): ?>
+                                <span class="kramkit-attachments-required" aria-hidden="true">*</span>
+                            <?php endif; ?>
+                        </label>
+                        <textarea id="attachment-skus" name="skus" rows="5" class="admin__control-textarea"
+                                  aria-describedby="attachment-skus-help" maxlength="35000" <?= $id === 0 ? 'required' : '' ?>><?=
+                                    $escaper->escapeHtml($fields['skus'])
+                                    ?></textarea>
+                        <p id="attachment-skus-help" class="kramkit-attachments-help">
+                            <?= $escaper->escapeHtml(__(
+                                'Enter one product SKU per line. You can assign up to 500 products.'
+                            )) ?>
+                        </p>
+                    </div>
+                    <?php foreach ($scopes as $scope): ?>
+                        <fieldset class="kramkit-attachments-scope"
+                                  aria-describedby="attachment-<?= $escaper->escapeHtmlAttr($scope['field']) ?>-help">
+                            <legend><?= $escaper->escapeHtml($scope['title']) ?></legend>
+                            <p id="attachment-<?= $escaper->escapeHtmlAttr($scope['field']) ?>-help"
+                               class="kramkit-attachments-help"><?= $escaper->escapeHtml($scope['hint']) ?></p>
+                            <div class="kramkit-attachments-scope-options">
+                                <?php foreach ($scope['options'] as $value => $label): ?>
+                                    <?php $checked = in_array((int) $value, $fields[$scope['field']], true); ?>
+                                    <label>
+                                        <input type="checkbox" name="<?= $escaper->escapeHtmlAttr($scope['field']) ?>[]"
+                                               value="<?= (int) $value ?>" <?= $checked ? 'checked' : '' ?>>
+                                        <?= $escaper->escapeHtml($label) ?>
+                                    </label>
+                                <?php endforeach; ?>
+                            </div>
+                        </fieldset>
+                    <?php endforeach; ?>
+                </div>
+            </fieldset>
+        </fieldset>
+        <?php if ($editable): ?>
+            <input type="hidden" name="form_complete" value="1">
+        <?php endif; ?>
+    </form>
+
+    <?php if ($id > 0): ?>
+        <?= /* @noEscape */ $block->renderPreview() ?>
+        <section class="kramkit-attachments-history" aria-labelledby="attachment-history-title">
+            <h2 id="attachment-history-title"><?= $escaper->escapeHtml(__('Revision History')) ?></h2>
+            <?php if ($editable && $history): ?>
+                <p>
+                    <?= $escaper->escapeHtml(__(
+                        'Restoring copies the selected file into a new revision. Save any form edits before restoring.'
+                    )) ?>
+                </p>
+            <?php endif; ?>
+            <?php if ($history): ?>
+                <div class="kramkit-attachments-table" role="region" tabindex="0"
+                     aria-labelledby="attachment-history-title">
+                    <table class="data-grid">
+                        <thead>
+                            <tr>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Revision')) ?></th>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('File Name')) ?></th>
+                                <th class="data-grid-th" scope="col">
+                                    <?= $escaper->escapeHtml(__('Size (Bytes)')) ?>
+                                </th>
+                                <th class="data-grid-th" scope="col">
+                                    <?= $escaper->escapeHtml(__('Uploaded (UTC)')) ?>
+                                </th>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Downloads')) ?></th>
+                                <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('SHA-256')) ?></th>
+                                <th class="data-grid-th" scope="col">
+                                    <?= $escaper->escapeHtml(__('Review and Actions')) ?>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($history as $revision): ?>
+                                <?php $current = (bool)$revision['is_current']; ?>
+                                <tr>
+                                    <td><?= (int) $revision['revision_number'] ?></td>
+                                    <td><?= $escaper->escapeHtml($revision['file_name']) ?></td>
+                                    <td><?= (int) $revision['file_size'] ?></td>
+                                    <td><?= $escaper->escapeHtml($revision['created_at']) ?></td>
+                                    <td><?= (int) $revision['download_count'] ?></td>
+                                    <td><code><?= $escaper->escapeHtml($revision['sha256']) ?></code></td>
+                                    <td>
+                                        <strong><?= $escaper->escapeHtml($revision['review_state']) ?></strong>
+                                        <div><?= $escaper->escapeHtml($revision['local_title'] ?? __('Default file')) ?></div>
+                                        <div><?= $escaper->escapeHtml($scopes[0]['options'][(int)$revision['file_store_id']] ?? __('Default scope')) ?></div>
+                                        <div><?= $escaper->escapeHtml(__('Scan result %1', $revision['scan_state'])) ?></div>
+                                        <?php if ($current && $revision['review_state'] === 'approved'): ?>
+                                            <strong><?= $escaper->escapeHtml(__('Published revision')) ?></strong>
+                                        <?php endif; ?>
+                                        <?php if ($review && !$stale && in_array($revision['review_state'], ['pending', 'approved'], true)): ?>
+                                            <form method="post" action="<?= $escaper->escapeUrl($block->getUrl($block::ROUTE . 'decide')) ?>">
+                                                <input type="hidden" name="form_key" value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                                                <input type="hidden" name="attachment_id" value="<?= (int)$id ?>">
+                                                <input type="hidden" name="revision_id" value="<?= (int)$revision['revision_id'] ?>">
+                                                <input type="hidden" name="lock_version" value="<?= (int)$attachment['lock_version'] ?>">
+                                                <?php if (!$block->getData('scanner') || $revision['scan_state'] === 'clean'): ?>
+                                                    <button type="submit" name="decision" value="inspect">
+                                                        <?= $escaper->escapeHtml(__('Download for review')) ?>
+                                                    </button>
+                                                <?php endif; ?>
+                                                <?php if ($revision['review_state'] === 'pending'): ?>
+                                                    <button type="submit" name="decision" value="approve"><?= $escaper->escapeHtml(__('Approve')) ?></button>
+                                                <?php endif; ?>
+                                                <?php if ($block->getData('scanner')): ?>
+                                                    <button type="submit" name="decision" value="rescan"><?= $escaper->escapeHtml(__('Rescan')) ?></button>
+                                                <?php endif; ?>
+                                                <button type="submit" name="decision" value="withdraw"><?= $escaper->escapeHtml(__('Withdraw')) ?></button>
+                                            </form>
+                                        <?php endif; ?>
+                                        <?php if (!$current && $editable && !$stale && $revision['review_state'] === 'approved'): ?>
+                                            <form method="post" action="<?= $escaper->escapeUrl($restoreUrl) ?>">
+                                                <input type="hidden" name="form_key"
+                                                       value="<?= $escaper->escapeHtmlAttr($formKey) ?>">
+                                                <input type="hidden" name="attachment_id" value="<?= (int) $id ?>">
+                                                <input type="hidden" name="revision_id"
+                                                       value="<?= (int) $revision['revision_id'] ?>">
+                                                <input type="hidden" name="lock_version"
+                                                       value="<?= (int) $attachment['lock_version'] ?>">
+                                                <button type="submit" class="action-secondary"
+                                                        aria-label="<?= $escaper->escapeHtmlAttr(__(
+                                                            'Restore revision %1',
+                                                            $revision['revision_number']
+                                                        )) ?>">
+                                                    <?= $escaper->escapeHtml(__('Restore')) ?>
+                                                </button>
+                                            </form>
+                                        <?php endif; ?>
+                                    </td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php else: ?>
+                <p><?= $escaper->escapeHtml(__('No file revisions yet.')) ?></p>
+            <?php endif; ?>
+        </section>
+    <?php endif; ?>
+</div>

@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<widgets xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Widget:etc/widget.xsd">
+    <widget id="kramkit_product_attachments" class="KramKit\ProductAttachments\Block\Product\DocumentsWidget"
+            is_email_compatible="false">
+        <label translate="true">Product Documents by SKU</label>
+        <description translate="true">Show the documents available to the visitor for a product in this store.</description>
+        <parameters>
+            <parameter name="sku" xsi:type="text" required="true" visible="true">
+                <label translate="true">Product SKU</label>
+            </parameter>
+            <parameter name="template" xsi:type="select" required="true" visible="true">
+                <label translate="true">Template</label>
+                <options>
+                    <option name="documents" value="KramKit_ProductAttachments::product/placeholder.phtml" selected="true">
+                        <label translate="true">Product Documents</label>
+                    </option>
+                </options>
+            </parameter>
+        </parameters>
+        <containers>
+            <container name="content">
+                <template name="documents" value="documents"/>
+            </container>
+            <container name="content.top">
+                <template name="documents" value="documents"/>
+            </container>
+        </containers>
+    </widget>
+</widgets>

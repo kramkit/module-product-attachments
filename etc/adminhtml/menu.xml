@@ -1,0 +1,14 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Backend:etc/menu.xsd">
+    <menu>
+        <add id="KramKit_ProductAttachments::attachments"
+             title="Product Attachments"
+             translate="title"
+             module="KramKit_ProductAttachments"
+             sortOrder="25"
+             parent="Magento_Catalog::inventory"
+             action="kramkit_attachments/attachment/index"
+             resource="KramKit_ProductAttachments::view"/>
+    </menu>
+</config>

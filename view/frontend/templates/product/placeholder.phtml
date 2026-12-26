@@ -1,0 +1,30 @@
+<?php
+/** @var \KramKit\ProductAttachments\Block\Product\DocumentsPlaceholder|\KramKit\ProductAttachments\Block\Product\DocumentsWidget $block */
+/** @var \Magento\Framework\Escaper $escaper */
+/** @var \Magento\Framework\View\Helper\SecureHtmlRenderer $secureRenderer */
+$variantParentId = $block->getVariantParentId();
+?>
+<div class="kramkit-product-documents-slot" data-kramkit-documents
+    <?php if ($variantParentId): ?>
+        data-kramkit-variant-parent="<?= (int) $variantParentId ?>"
+    <?php endif; ?>
+>
+    <a class="kramkit-product-documents-fallback" href="<?= $escaper->escapeUrl($block->getDocumentsUrl()) ?>">
+        <?= $escaper->escapeHtml(__('View product documents')) ?>
+    </a>
+    <span class="kramkit-product-documents-status" role="status" data-kramkit-documents-status
+          data-updated="<?= $escaper->escapeHtmlAttr(__('Product documents updated.')) ?>"
+          data-empty="<?= $escaper->escapeHtmlAttr(__('No documents are available for this selection.')) ?>"
+          data-error="<?= $escaper->escapeHtmlAttr(__('Documents could not be updated. Use the link to view them.')) ?>"></span>
+</div>
+<?php if ($block instanceof \KramKit\ProductAttachments\Block\Product\DocumentsWidget): ?>
+    <?php // CMS content can instantiate widgets after Magento has rendered the page head. ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag('link', [
+        'rel' => 'stylesheet',
+        'href' => $block->getViewFileUrl('KramKit_ProductAttachments::css/documents.css'),
+    ]) ?>
+    <?= /* @noEscape */ $secureRenderer->renderTag('script', [
+        'src' => $block->getViewFileUrl('KramKit_ProductAttachments::js/documents.js'),
+        'defer' => 'defer',
+    ]) ?>
+<?php endif; ?>

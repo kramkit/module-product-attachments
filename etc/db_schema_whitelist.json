@@ -1,0 +1,167 @@
+{
+    "kramkit_attachment": {
+        "column": {
+            "attachment_id": true,
+            "lock_version": true,
+            "revision_number": true,
+            "title": true,
+            "description": true,
+            "document_type": true,
+            "is_active": true,
+            "sort_order": true,
+            "valid_from": true,
+            "valid_until": true,
+            "store_ids": true,
+            "group_ids": true,
+            "updated_at": true,
+            "access_mode": true,
+            "require_translation": true
+        },
+        "index": {
+            "KRAMKIT_ATTACHMENT_UPDATED_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_attachment_revision": {
+        "column": {
+            "revision_id": true,
+            "attachment_id": true,
+            "revision_number": true,
+            "storage_key": true,
+            "file_name": true,
+            "file_size": true,
+            "mime_type": true,
+            "sha256": true,
+            "download_count": true,
+            "created_at": true,
+            "review_state": true,
+            "scan_state": true,
+            "is_current": true,
+            "file_store_id": true,
+            "local_title": true,
+            "local_description": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_ATTACHMENT_REVISION_ATTACHMENT_ID_REVISION_NUMBER": true,
+            "FK_8DCDAE052BDA5E3BA40F7B625B54F51F": true
+        },
+        "index": {
+            "IDX_9447AA4C8689B03D4FAF5542D71F79F3": true,
+            "KRAMKIT_ATTACHMENT_REVISION_SHA256": true
+        }
+    },
+    "kramkit_attachment_product": {
+        "column": {
+            "attachment_id": true,
+            "product_id": true
+        },
+        "index": {
+            "KRAMKIT_ATTACHMENT_PRODUCT_PRODUCT_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_5B3C5045C43D5A186AE916633A96E37C": true,
+            "KRAMKIT_ATTACHMENT_PRD_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true
+        }
+    },
+    "kramkit_attachment_change": {
+        "column": {
+            "change_id": true,
+            "attachment_id": true,
+            "actor_id": true,
+            "lock_version": true,
+            "action": true,
+            "details": true,
+            "created_at": true
+        },
+        "index": {
+            "KRAMKIT_ATTACHMENT_CHANGE_ATTACHMENT_ID_CHANGE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        }
+    },
+    "kramkit_attachment_order_item": {
+        "column": {
+            "entitlement_id": true,
+            "order_item_id": true,
+            "attachment_id": true,
+            "revision_id": true,
+            "title": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_ATTACHMENT_ORDER_ITEM_ORDER_ITEM_ID_ATTACHMENT_ID": true,
+            "FK_4B477B22585B3E0B1DE460B335CDFFDD": true
+        }
+    },
+    "kramkit_attachment_rule": {
+        "column": {
+            "rule_id": true,
+            "attachment_id": true,
+            "category_id": true,
+            "attribute_id": true,
+            "option_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_ATTACHMENT_RULE_ATTACHMENT_ID_CTGR_ID_ATTR_ID_OPT_ID": true,
+            "FK_310EA248CAB5A7FA8E9689B67DD6D58C": true
+        }
+    },
+    "kramkit_attachment_rule_index": {
+        "column": {
+            "rule_id": true,
+            "product_id": true
+        },
+        "index": {
+            "KRAMKIT_ATTACHMENT_RULE_INDEX_PRODUCT_ID_RULE_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_E088E2C5FADAAE04900E92742A118CB4": true,
+            "KRAMKIT_ATTACHMENT_RULE_IDX_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true
+        }
+    },
+    "kramkit_attachment_exclusion": {
+        "column": {
+            "attachment_id": true,
+            "product_id": true
+        },
+        "index": {
+            "KRAMKIT_ATTACHMENT_EXCLUSION_PRODUCT_ID_ATTACHMENT_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_2B909C9678C4F49BDA0D361E7A60437D": true,
+            "KRAMKIT_ATTACHMENT_EXCLUSION_PRD_ID_CAT_PRD_ENTT_ENTT_ID": true
+        }
+    },
+    "kramkit_attachment_assignment_key": {
+        "column": {
+            "attachment_id": true,
+            "external_id": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "KRAMKIT_ATTACHMENT_ASSIGNMENT_KEY_EXTERNAL_ID": true,
+            "FK_3E3749D68700855FE768876FCD93EA67": true
+        }
+    },
+    "kramkit_attachment_assignment_change": {
+        "column": {
+            "run_id": true,
+            "attachment_id": true,
+            "lock_version": true,
+            "before_state": true,
+            "after_state": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FK_95DDD7945FE0AC731D40E15A8EA4B938": true
+        }
+    }
+}

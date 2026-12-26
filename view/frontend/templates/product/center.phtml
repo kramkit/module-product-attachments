@@ -1,0 +1,17 @@
+<?php
+/** @var \KramKit\ProductAttachments\Block\Product\DocumentCenter $block */
+/** @var \Magento\Framework\Escaper $escaper */
+?>
+<form class="kramkit-document-center" action="<?= $escaper->escapeUrl($block->getSearchUrl()) ?>" method="get">
+    <label for="kramkit-document-center-sku"><?= $escaper->escapeHtml(__('Product SKU')) ?></label>
+    <div class="kramkit-document-center-controls">
+        <input id="kramkit-document-center-sku" name="sku" type="search" required maxlength="64"
+               value="<?= $escaper->escapeHtmlAttr((string) $block->getData('sku')) ?>">
+        <button type="submit" class="action primary"><?= $escaper->escapeHtml(__('Find documents')) ?></button>
+    </div>
+</form>
+<?php if ($block->getData('has_documents')): ?>
+    <?= $block->getChildHtml('documents') ?>
+<?php elseif ($block->getData('searched')): ?>
+    <p><?= $escaper->escapeHtml(__('No documents are available for this SKU.')) ?></p>
+<?php endif; ?>

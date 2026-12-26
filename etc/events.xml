@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:noNamespaceSchemaLocation="urn:magento:framework:Event/etc/events.xsd">
+    <event name="sales_order_save_before">
+        <observer name="kramkit_order_documents_prepare" instance="KramKit\ProductAttachments\Observer\OrderSnapshotPrepare"/>
+    </event>
+    <event name="sales_order_item_save_after">
+        <observer name="kramkit_order_documents_record" instance="KramKit\ProductAttachments\Observer\OrderSnapshotPersist"/>
+    </event>
+    <event name="email_invoice_set_template_vars_before">
+        <observer name="kramkit_invoice_documents_url" instance="KramKit\ProductAttachments\Observer\OrderEmailDocuments"/>
+    </event>
+    <event name="email_order_set_template_vars_before">
+        <observer name="kramkit_order_documents_url" instance="KramKit\ProductAttachments\Observer\OrderEmailDocuments"/>
+    </event>
+</config>

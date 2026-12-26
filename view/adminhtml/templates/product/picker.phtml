@@ -1,0 +1,102 @@
+<?php
+/** @var \KramKit\ProductAttachments\Block\Adminhtml\Product\Picker $block */
+/** @var \Magento\Framework\Escaper $escaper */
+if (!$block->canView()) {
+    return;
+}
+$productId = $block->productId();
+$storeId = $block->storeId();
+$canManage = $block->canManage();
+$assigned = $block->matchedDocuments();
+$candidates = $block->pickerResults();
+$sources = $block->sources();
+$postUrl = $block->getUrl('kramkit_attachments/product/assign');
+$search = $block->searchText();
+$labels = [
+    'explicit' => __('Linked directly'),
+    'rule' => __('Matched by rule'),
+    'exclusion' => __('Explicitly excluded'),
+];
+?>
+<details class="admin__fieldset" <?= $search !== '' ? 'open' : '' ?>>
+    <summary><?= $escaper->escapeHtml(__('Product Attachments')) ?></summary>
+    <?php if ($assigned): ?>
+        <table class="data-grid">
+            <caption><?= $escaper->escapeHtml(__('Assignments for this SKU')) ?></caption>
+            <thead>
+                <tr>
+                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Document')) ?></th>
+                    <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Assignment')) ?></th>
+                    <?php if ($canManage): ?>
+                        <th scope="col" class="data-grid-th"><?= $escaper->escapeHtml(__('Action')) ?></th>
+                    <?php endif; ?>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($assigned as $row): ?>
+                    <?php
+                    $id = (int)$row['attachment_id'];
+                    $kinds = $sources[$id] ?? [];
+                    ?>
+                    <tr>
+                        <th scope="row">
+                            <a href="<?= $escaper->escapeUrl($block->getUrl('kramkit_attachments/attachment/edit', ['attachment_id' => $id])) ?>">
+                                <?= $escaper->escapeHtml($row['title']) ?>
+                            </a>
+                        </th>
+                        <td><?= $escaper->escapeHtml(implode(', ', array_intersect_key($labels, array_flip($kinds)))) ?></td>
+                        <?php if ($canManage): ?>
+                            <td>
+                                <?php if (in_array('explicit', $kinds, true)): ?>
+                                    <form method="post" action="<?= $escaper->escapeUrl($postUrl) ?>">
+                                        <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                                        <input type="hidden" name="product_id" value="<?= (int)$productId ?>"/>
+                                        <input type="hidden" name="store_id" value="<?= (int)$storeId ?>"/>
+                                        <input type="hidden" name="document" value="<?= (int)$id ?>:<?= (int)$row['lock_version'] ?>"/>
+                                        <button type="submit" name="mode" value="remove" class="action-secondary"
+                                                aria-label="<?= $escaper->escapeHtmlAttr(__('Remove direct link to %1', $row['title'])) ?>">
+                                            <?= $escaper->escapeHtml(__('Remove direct link')) ?>
+                                        </button>
+                                    </form>
+                                <?php endif; ?>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+        <?php if (count($sources) > count($assigned)): ?>
+            <p><?= $escaper->escapeHtml(__('Showing the first 100 assignments. Open the attachment library to manage other documents.')) ?></p>
+        <?php endif; ?>
+    <?php else: ?>
+        <p><?= $escaper->escapeHtml(__('This SKU has no attachment assignments.')) ?></p>
+    <?php endif; ?>
+    <?php if ($canManage): ?>
+        <p><?= $escaper->escapeHtml(__('Save any product edits before changing attachment links.')) ?></p>
+        <form method="get" action="<?= $escaper->escapeUrl($block->getUrl('catalog/product/edit', ['id' => $productId, 'store' => $storeId])) ?>">
+            <label for="kramkit-attachment-search"><?= $escaper->escapeHtml(__('Find a document by title or #ID')) ?></label>
+            <input class="admin__control-text" id="kramkit-attachment-search" type="search" name="attachment_query"
+                   maxlength="200" value="<?= $escaper->escapeHtmlAttr($search) ?>"/>
+            <button type="submit" class="action-secondary"><?= $escaper->escapeHtml(__('Search')) ?></button>
+        </form>
+        <?php if ($candidates): ?>
+            <form method="post" action="<?= $escaper->escapeUrl($postUrl) ?>">
+                <?= /* @noEscape */ $block->getBlockHtml('formkey') ?>
+                <input type="hidden" name="product_id" value="<?= (int)$productId ?>"/>
+                <input type="hidden" name="store_id" value="<?= (int)$storeId ?>"/>
+                <label for="kramkit-attachment-document"><?= $escaper->escapeHtml(__('Document to link')) ?></label>
+                <select class="admin__control-select" id="kramkit-attachment-document" name="document" required>
+                    <option value=""><?= $escaper->escapeHtml(__('Select a document')) ?></option>
+                    <?php foreach ($candidates as $candidate): ?>
+                        <option value="<?= (int)$candidate['attachment_id'] ?>:<?= (int)$candidate['lock_version'] ?>">
+                            <?= $escaper->escapeHtml($candidate['title']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+                <button type="submit" name="mode" value="add" class="action-secondary"><?= $escaper->escapeHtml(__('Link document')) ?></button>
+            </form>
+        <?php else: ?>
+            <p><?= $escaper->escapeHtml(__('No documents can be linked from these results. Try another title or document ID.')) ?></p>
+        <?php endif; ?>
+    <?php endif; ?>
+</details>

@@ -1,0 +1,115 @@
+<?php
+/** @var \KramKit\ProductAttachments\Block\Adminhtml\Workspace $block */
+/** @var \Magento\Framework\Escaper $escaper */
+
+$rows = $block->getData('items');
+$query = (string) $block->getData('query');
+$current = (int) $block->getData('p');
+$pageSize = (int) $block->getData('page_size');
+$total = (int) $block->getData('total');
+$last = max(1, (int) ceil($total / $pageSize));
+$firstItem = ($current - 1) * $pageSize + 1;
+$lastItem = min($current * $pageSize, $total);
+$documentTypes = $block->getDocumentTypes();
+?>
+<div class="kramkit-attachments">
+    <div class="kramkit-attachments-toolbar">
+        <form action="<?= $escaper->escapeUrl($block->getUrl($block::ROUTE . 'index')) ?>"
+              method="get" role="search" aria-label="<?= $escaper->escapeHtmlAttr(__('Product Attachments')) ?>">
+            <label for="attachment-search"><?= $escaper->escapeHtml(__('Search attachments')) ?></label>
+            <div class="kramkit-attachments-search">
+                <input id="attachment-search" type="search" class="admin__control-text"
+                       name="q" maxlength="255" value="<?= $escaper->escapeHtmlAttr($query) ?>"
+                       aria-describedby="attachment-search-help">
+                <button type="submit" class="action-secondary">
+                    <?= $escaper->escapeHtml(__('Search')) ?>
+                </button>
+                <?php if ($query !== ''): ?>
+                    <a class="action-tertiary"
+                       href="<?= $escaper->escapeUrl($block->getUrl($block::ROUTE . 'index')) ?>">
+                        <?= $escaper->escapeHtml(__('Clear search')) ?>
+                    </a>
+                <?php endif; ?>
+            </div>
+            <p id="attachment-search-help" class="kramkit-attachments-help">
+                <?= $escaper->escapeHtml(__('Search by title, file name, or product SKU.')) ?>
+            </p>
+        </form>
+        <?php if ($block->canManage()): ?>
+            <a class="action-primary" href="<?= $escaper->escapeUrl($block->getEditUrl()) ?>">
+                <?= $escaper->escapeHtml(__('Add Attachment')) ?>
+            </a>
+        <?php endif; ?>
+    </div>
+
+    <?php if ($rows): ?>
+        <div class="kramkit-attachments-table" role="region" tabindex="0"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Attachments')) ?>">
+            <table class="data-grid">
+                <thead>
+                    <tr>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Title')) ?></th>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Type')) ?></th>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Status')) ?></th>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Latest Submission')) ?></th>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Downloads')) ?></th>
+                        <th class="data-grid-th" scope="col"><?= $escaper->escapeHtml(__('Valid Through (UTC)')) ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($rows as $row): ?>
+                        <tr>
+                            <td>
+                                <a href="<?= $escaper->escapeUrl($block->getEditUrl((int) $row['attachment_id'])) ?>">
+                                    <?= $escaper->escapeHtml($row['title']) ?>
+                                </a>
+                            </td>
+                            <td><?= $escaper->escapeHtml($documentTypes[$row['document_type']] ?? __('Other')) ?></td>
+                            <td><?= $escaper->escapeHtml($block->getStatusLabel($row)) ?></td>
+                            <td>
+                                <?php if (!empty($row['revision_number'])): ?>
+                                    <strong>
+                                        <?= $escaper->escapeHtml(__('Revision %1', $row['revision_number'])) ?>
+                                        <?= $escaper->escapeHtml($row['review_state']) ?>
+                                    </strong>
+                                    <span class="kramkit-attachments-secondary">
+                                        <?= $escaper->escapeHtml($row['file_name']) ?>
+                                    </span>
+                                <?php else: ?>
+                                    <?= $escaper->escapeHtml(__('No file')) ?>
+                                <?php endif; ?>
+                            </td>
+                            <td><?= (int) $row['download_count'] ?></td>
+                            <td><?= $escaper->escapeHtml($row['valid_until'] ?: __('No expiry')) ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <nav class="kramkit-attachments-pagination"
+             aria-label="<?= $escaper->escapeHtmlAttr(__('Attachment pages')) ?>">
+            <div>
+                <?= $escaper->escapeHtml(__('Showing %1–%2 of %3', $firstItem, $lastItem, $total)) ?>
+            </div>
+            <div class="kramkit-attachments-pagination-links">
+                <?php if ($current > 1): ?>
+                    <a href="<?= $escaper->escapeUrl($block->getIndexUrl($current - 1)) ?>">
+                        <?= $escaper->escapeHtml(__('Previous')) ?>
+                    </a>
+                <?php endif; ?>
+                <?= $escaper->escapeHtml(__('Page %1 of %2', $current, $last)) ?>
+                <?php if ($current < $last): ?>
+                    <a href="<?= $escaper->escapeUrl($block->getIndexUrl($current + 1)) ?>">
+                        <?= $escaper->escapeHtml(__('Next')) ?>
+                    </a>
+                <?php endif; ?>
+            </div>
+        </nav>
+    <?php elseif (!$block->getData('unavailable')): ?>
+        <p class="kramkit-attachments-empty">
+            <?= $escaper->escapeHtml(
+                $query !== '' ? __('No attachments match your search.') : __('No attachments yet.')
+            ) ?>
+        </p>
+    <?php endif; ?>
+</div>

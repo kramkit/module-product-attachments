@@ -1,0 +1,146 @@
+.kramkit-attachments {
+    max-width: 144rem;
+}
+
+.kramkit-attachments .kramkit-attachments-toolbar,
+.kramkit-attachments .kramkit-attachments-search,
+.kramkit-attachments .kramkit-attachments-pagination,
+.kramkit-attachments .kramkit-attachments-pagination-links {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem;
+}
+
+.kramkit-attachments .kramkit-attachments-toolbar {
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 2.4rem;
+}
+
+.kramkit-attachments .kramkit-attachments-toolbar label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: .6rem;
+}
+
+.kramkit-attachments .kramkit-attachments-search input {
+    width: min(34rem, 100%);
+}
+
+.kramkit-attachments .kramkit-attachments-help {
+    color: #514943;
+    font-size: 1.3rem;
+    margin: .4rem 0 0;
+}
+
+.kramkit-attachments .kramkit-attachments-required {
+    color: #a6261b;
+}
+
+.kramkit-attachments .kramkit-attachments-table {
+    overflow-x: auto;
+}
+
+.kramkit-attachments .kramkit-attachments-table:focus-visible {
+    outline: 2px solid #005994;
+    outline-offset: 2px;
+}
+
+.kramkit-attachments .data-grid {
+    min-width: 70rem;
+}
+
+.kramkit-attachments .data-grid td {
+    overflow-wrap: anywhere;
+}
+
+.kramkit-attachments .data-grid code {
+    font-size: 1.2rem;
+}
+
+.kramkit-attachments .kramkit-attachments-secondary {
+    display: block;
+    font-size: 1.3rem;
+    margin-top: .2rem;
+}
+
+.kramkit-attachments .kramkit-attachments-pagination {
+    justify-content: space-between;
+    margin: 1.4rem 0;
+}
+
+.kramkit-attachments .kramkit-attachments-empty {
+    background: #f8f8f8;
+    border: 1px solid #d6d3d0;
+    padding: 2rem;
+}
+
+.kramkit-attachments .kramkit-attachments-fields,
+.kramkit-attachments .kramkit-attachments-section,
+.kramkit-attachments .kramkit-attachments-scope {
+    border: 0;
+    margin: 0;
+    min-width: 0;
+    padding: 0;
+}
+
+.kramkit-attachments .kramkit-attachments-section {
+    border-bottom: 1px solid #d6d3d0;
+    margin-bottom: 2.4rem;
+    padding-bottom: 2.4rem;
+}
+
+.kramkit-attachments .kramkit-attachments-section > legend,
+.kramkit-attachments .kramkit-attachments-history > h2 {
+    font-size: 2.1rem;
+    font-weight: 600;
+    margin: 0 0 1.6rem;
+}
+
+.kramkit-attachments .kramkit-attachments-form-grid {
+    display: grid;
+    gap: 1.6rem 2.4rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 92rem;
+}
+
+.kramkit-attachments .kramkit-attachments-wide {
+    grid-column: 1 / -1;
+}
+
+.kramkit-attachments .kramkit-attachments-field > label,
+.kramkit-attachments .kramkit-attachments-scope > legend {
+    display: block;
+    font-weight: 600;
+    margin-bottom: .6rem;
+}
+
+.kramkit-attachments .kramkit-attachments-field .admin__control-text,
+.kramkit-attachments .kramkit-attachments-field .admin__control-textarea,
+.kramkit-attachments .kramkit-attachments-field .admin__control-select {
+    width: 100%;
+}
+
+.kramkit-attachments .kramkit-attachments-scope-options {
+    border: 1px solid #d6d3d0;
+    margin-top: .8rem;
+    max-height: 18rem;
+    overflow: auto;
+    padding: .4rem 1rem;
+}
+
+.kramkit-attachments .kramkit-attachments-scope-options label {
+    align-items: baseline;
+    cursor: pointer;
+    display: flex;
+    gap: .8rem;
+    overflow-wrap: anywhere;
+    padding: .6rem 0;
+}
+
+@media (max-width: 800px) {
+    .kramkit-attachments .kramkit-attachments-form-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

@@ -1,0 +1,177 @@
+.kramkit-product-documents-slot {
+    clear: both;
+    min-block-size: 1px;
+}
+
+.kramkit-product-documents-slot > .kramkit-product-documents,
+.kramkit-product-documents-fallback {
+    margin-block-end: 2rem;
+}
+
+.kramkit-product-documents-fallback {
+    display: inline-block;
+}
+
+.kramkit-product-documents-status {
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+    position: absolute;
+    white-space: nowrap;
+    width: 1px;
+}
+
+.kramkit-document-center {
+    margin-block-end: 2rem;
+    max-width: 36rem;
+}
+
+.kramkit-document-center label {
+    display: block;
+    margin-block-end: .4rem;
+}
+
+.kramkit-document-center-controls {
+    align-items: center;
+    display: flex;
+    flex-wrap: wrap;
+    gap: .6rem;
+}
+
+.kramkit-document-center-controls input {
+    flex: 1 1 14rem;
+    min-width: 0;
+}
+
+.kramkit-product-documents-slot[hidden],
+.kramkit-product-documents-fallback[hidden] {
+    display: none;
+}
+
+.kramkit-product-documents-title {
+    margin: 0 0 1.4rem;
+}
+
+.kramkit-product-documents .kramkit-product-documents-list {
+    display: grid;
+    gap: .8rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.kramkit-product-documents .kramkit-product-documents-item {
+    align-items: center;
+    background: #fff;
+    border: 1px solid #d3ded9;
+    border-radius: .65rem;
+    color: #20332c;
+    display: grid;
+    gap: 1.3rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+}
+
+.kramkit-product-documents-icon {
+    align-self: start;
+    background: #edf5f1;
+    border-radius: .55rem;
+    color: #315f50;
+    display: grid;
+    height: 3.8rem;
+    place-items: center;
+    position: relative;
+    width: 3.8rem;
+}
+
+.kramkit-product-documents-icon::before {
+    border: 1.5px solid currentColor;
+    border-radius: .2rem;
+    box-sizing: border-box;
+    content: '';
+    height: 1.85rem;
+    width: 1.4rem;
+}
+
+.kramkit-product-documents-icon::after {
+    border-block: 1px solid currentColor;
+    content: '';
+    height: .3rem;
+    position: absolute;
+    width: .65rem;
+}
+
+.kramkit-product-documents-info {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.kramkit-product-documents .kramkit-product-documents-name {
+    font-size: 1.13em;
+    font-weight: 600;
+    margin: 0;
+}
+
+.kramkit-product-documents .kramkit-product-documents-description {
+    margin: .3rem 0 0;
+    white-space: pre-line;
+}
+
+.kramkit-product-documents .kramkit-product-documents-meta {
+    color: #4e655b;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: .9em;
+    gap: .2rem 1rem;
+    list-style: none;
+    margin: .55rem 0 0;
+    padding: 0;
+}
+
+.kramkit-product-documents .kramkit-product-documents-meta li {
+    margin: 0;
+}
+
+.kramkit-product-documents .kramkit-product-documents-download {
+    align-items: center;
+    border: 1px solid #b7cbc1;
+    border-radius: .4rem;
+    color: #225143;
+    display: inline-flex;
+    font-weight: 600;
+    min-height: 44px;
+    overflow-wrap: anywhere;
+    padding-inline: 1.3rem;
+    text-decoration: none;
+}
+
+.kramkit-product-documents .kramkit-product-documents-download:hover,
+.kramkit-product-documents .kramkit-product-documents-download:focus-visible {
+    background: #edf5f1;
+    text-decoration: underline;
+}
+
+.kramkit-product-documents .kramkit-product-documents-download:focus-visible {
+    outline: 2px solid #315f50;
+    outline-offset: 2px;
+}
+
+.kramkit-product-documents .kramkit-product-documents-back {
+    display: inline-block;
+    margin-block: 1.5rem;
+}
+
+@media (max-width: 600px) {
+    .kramkit-product-documents .kramkit-product-documents-item {
+        gap: .9rem 1rem;
+        grid-template-columns: auto minmax(0, 1fr);
+        padding: 1rem;
+    }
+
+    .kramkit-product-documents .kramkit-product-documents-download {
+        grid-column: 2;
+        justify-self: start;
+        max-width: 100%;
+    }
+}
